@@ -1,136 +1,31 @@
-"""Generate DRAMATIC variations of ad prompts based on analysis insights."""
+"""
+Generate CONVERSION-FOCUSED ad variations that maintain vertical relevance.
+
+This module analyzes the original ad's vertical, value propositions, and conversion
+elements, then creates variations that test creative angles while maintaining what
+drives performance.
+"""
 import random
+import re
 from typing import List, Dict
 
 
 class VariationGenerator:
-    """Generates dramatically different variations of ad prompts for image generation."""
+    """
+    Performance marketing-focused variation generator.
 
-    # SUBJECT TRANSFORMATIONS
-    SUBJECT_ARCHETYPES = [
-        "young professional in their 20s",
-        "mature business executive in their 40s",
-        "athletic fitness enthusiast",
-        "creative artist or designer",
-        "confident entrepreneur",
-        "happy family of 3-4 people",
-        "diverse group of friends",
-        "solo adventurer",
-        "tech-savvy millennial",
-        "sophisticated luxury consumer"
-    ]
+    Maintains:
+    - Vertical/niche relevance
+    - Value propositions
+    - Target audience alignment
+    - Conversion elements
 
-    # ACTION & POSE VARIATIONS
-    ACTIONS = [
-        "standing confidently with arms crossed",
-        "mid-laugh with genuine joy",
-        "running or in motion",
-        "dancing energetically",
-        "sitting in a relaxed pose",
-        "jumping with excitement",
-        "looking directly at camera with intensity",
-        "profile shot looking away thoughtfully",
-        "hands raised in celebration",
-        "walking towards camera with purpose"
-    ]
-
-    # CAMERA ANGLES & PERSPECTIVES
-    CAMERA_ANGLES = [
-        "dramatic low angle looking up",
-        "cinematic high angle bird's eye view",
-        "intimate close-up portrait",
-        "dynamic wide-angle environmental shot",
-        "artistic dutch angle tilt",
-        "eye-level straight-on perspective",
-        "over-the-shoulder perspective",
-        "extreme close-up on face",
-        "full body shot from mid-distance",
-        "side profile artistic shot"
-    ]
-
-    # ENVIRONMENTAL CONTEXTS
-    ENVIRONMENTS = [
-        "modern minimalist studio with clean white background",
-        "bustling urban city street at golden hour",
-        "serene natural outdoor setting with mountains",
-        "industrial warehouse with dramatic lighting",
-        "luxury penthouse apartment interior",
-        "vibrant gym or fitness center",
-        "trendy coffee shop or cafe atmosphere",
-        "peaceful beach or waterfront scene",
-        "energetic nightclub or party environment",
-        "cozy home living room setting"
-    ]
-
-    # LIGHTING STYLES
-    LIGHTING_STYLES = [
-        "dramatic high-contrast chiaroscuro lighting",
-        "soft diffused natural window light",
-        "vibrant colored neon lights",
-        "warm golden hour sunset glow",
-        "cool blue cinematic tones",
-        "harsh direct overhead lighting",
-        "moody low-key dark shadows",
-        "bright high-key studio lighting",
-        "backlit silhouette effect",
-        "rim lighting with dark background"
-    ]
-
-    # EMOTIONAL TONES
-    EMOTIONAL_TONES = [
-        "intense and powerful energy",
-        "calm and serene tranquility",
-        "playful and fun spontaneity",
-        "mysterious and intriguing mood",
-        "confident and bold attitude",
-        "warm and inviting friendliness",
-        "edgy and rebellious vibe",
-        "sophisticated and elegant refinement",
-        "energetic and dynamic excitement",
-        "authentic and raw honesty"
-    ]
-
-    # PHOTOGRAPHY STYLES
-    PHOTOGRAPHY_STYLES = [
-        "high-fashion editorial style",
-        "documentary photojournalism aesthetic",
-        "commercial advertising polish",
-        "artistic fine-art photography",
-        "vintage film photography look",
-        "modern digital cinema quality",
-        "gritty urban street photography",
-        "dreamy soft-focus romantic",
-        "sharp architectural precision",
-        "lifestyle candid natural moments"
-    ]
-
-    # TIME & SEASON
-    TIME_SETTINGS = [
-        "early morning sunrise light",
-        "midday bright sun",
-        "late afternoon golden hour",
-        "moody evening blue hour",
-        "dramatic nighttime with city lights",
-        "overcast cloudy day atmosphere",
-        "summer bright and vibrant",
-        "autumn warm and cozy",
-        "winter crisp and clean",
-        "spring fresh and blooming"
-    ]
-
-    # COLOR PALETTES
-    COLOR_SCHEMES = [
-        "bold vibrant saturated colors",
-        "muted pastel soft tones",
-        "monochromatic single-color focus",
-        "high-contrast black and white",
-        "warm earth tones and browns",
-        "cool blues and teals",
-        "energetic reds and oranges",
-        "luxury gold and deep purple",
-        "fresh greens and natural tones",
-        "neon bright electric colors"
-    ]
+    Tests:
+    - Creative angles
+    - Visual styles
+    - Emotional triggers
+    - Demographics
+    """
 
     def __init__(self):
         """Initialize the variation generator."""
@@ -143,116 +38,363 @@ class VariationGenerator:
         variation_types: List[str] = None
     ) -> List[Dict[str, str]]:
         """
-        Generate DRAMATIC variation prompts based on the analysis.
+        Generate conversion-focused variations based on deep analysis.
 
         Args:
             base_analysis: Analysis results from AdAnalyzer
             num_variations: Number of variations to generate
-            variation_types: Types of variations to apply (ignored - we go all out)
+            variation_types: Types of variations (unused - we analyze and decide)
 
         Returns:
-            List of variation dictionaries with 'prompt' and 'description' keys
+            List of variation dictionaries with detailed prompts
         """
         variations = []
         raw_analysis = base_analysis.get('raw_analysis', '')
 
+        # Extract critical elements from analysis
+        vertical_info = self._extract_vertical_info(raw_analysis)
+        conversion_elements = self._extract_conversion_elements(raw_analysis)
+
         for i in range(num_variations):
-            variation = self._create_dramatic_variation(
+            variation = self._create_performance_variation(
                 raw_analysis,
+                vertical_info,
+                conversion_elements,
                 i
             )
             variations.append(variation)
 
         return variations
 
-    def _create_dramatic_variation(
-        self,
-        base_analysis: str,
-        variation_index: int
-    ) -> Dict[str, str]:
-        """Create a DRAMATICALLY different variation based on the base analysis."""
+    def _extract_vertical_info(self, analysis: str) -> dict:
+        """
+        Extract the vertical/niche and core product/service information.
 
-        # Select random dramatic elements for this variation
-        elements = {
-            'subject': random.choice(self.SUBJECT_ARCHETYPES),
-            'action': random.choice(self.ACTIONS),
-            'camera_angle': random.choice(self.CAMERA_ANGLES),
-            'environment': random.choice(self.ENVIRONMENTS),
-            'lighting': random.choice(self.LIGHTING_STYLES),
-            'emotion': random.choice(self.EMOTIONAL_TONES),
-            'photography_style': random.choice(self.PHOTOGRAPHY_STYLES),
-            'time': random.choice(self.TIME_SETTINGS),
-            'color_scheme': random.choice(self.COLOR_SCHEMES)
+        Returns:
+            dict with vertical, target_audience, product_type, setting_type
+        """
+        analysis_lower = analysis.lower()
+
+        # Detect vertical/niche
+        vertical = "general"
+        if any(kw in analysis_lower for kw in ['fitness', 'gym', 'workout', 'athletic', 'exercise', 'health']):
+            vertical = "fitness"
+        elif any(kw in analysis_lower for kw in ['software', 'saas', 'tech', 'app', 'digital', 'platform']):
+            vertical = "saas"
+        elif any(kw in analysis_lower for kw in ['fashion', 'clothing', 'apparel', 'style', 'wear']):
+            vertical = "fashion"
+        elif any(kw in analysis_lower for kw in ['food', 'meal', 'recipe', 'cooking', 'restaurant']):
+            vertical = "food"
+        elif any(kw in analysis_lower for kw in ['real estate', 'property', 'home', 'house', 'apartment']):
+            vertical = "real_estate"
+        elif any(kw in analysis_lower for kw in ['finance', 'investment', 'money', 'banking', 'credit']):
+            vertical = "finance"
+        elif any(kw in analysis_lower for kw in ['education', 'learning', 'course', 'training', 'teach']):
+            vertical = "education"
+        elif any(kw in analysis_lower for kw in ['ecommerce', 'shop', 'store', 'product', 'buy']):
+            vertical = "ecommerce"
+
+        # Extract target audience hints
+        audience = "general consumers"
+        if any(kw in analysis_lower for kw in ['young', 'millennial', '20s', '30s']):
+            audience = "young adults 25-35"
+        elif any(kw in analysis_lower for kw in ['professional', 'executive', 'business']):
+            audience = "professionals and executives"
+        elif any(kw in analysis_lower for kw in ['parent', 'family', 'mom', 'dad']):
+            audience = "parents and families"
+        elif any(kw in analysis_lower for kw in ['senior', 'mature', 'older']):
+            audience = "mature adults 50+"
+
+        return {
+            'vertical': vertical,
+            'target_audience': audience,
+            'analysis_excerpt': analysis[:500]
         }
 
-        # Build the dramatic variation prompt
-        prompt = self._build_dramatic_prompt(base_analysis, elements)
+    def _extract_conversion_elements(self, analysis: str) -> dict:
+        """
+        Extract elements that drive conversions from the analysis.
 
-        # Create description
+        Returns:
+            dict with value_props, pain_points, emotional_triggers, visual_hooks
+        """
+        elements = {
+            'value_props': [],
+            'pain_points': [],
+            'emotional_triggers': [],
+            'visual_hooks': []
+        }
+
+        analysis_lower = analysis.lower()
+
+        # Common value propositions
+        if 'save time' in analysis_lower or 'quick' in analysis_lower or 'fast' in analysis_lower:
+            elements['value_props'].append('speed and time-saving')
+        if 'affordable' in analysis_lower or 'cheap' in analysis_lower or 'price' in analysis_lower:
+            elements['value_props'].append('affordability and value')
+        if 'quality' in analysis_lower or 'premium' in analysis_lower or 'luxury' in analysis_lower:
+            elements['value_props'].append('premium quality')
+        if 'easy' in analysis_lower or 'simple' in analysis_lower or 'convenient' in analysis_lower:
+            elements['value_props'].append('ease of use')
+
+        # Emotional triggers
+        if 'confidence' in analysis_lower or 'empowerment' in analysis_lower:
+            elements['emotional_triggers'].append('confidence and empowerment')
+        if 'joy' in analysis_lower or 'happy' in analysis_lower or 'fun' in analysis_lower:
+            elements['emotional_triggers'].append('joy and happiness')
+        if 'fear' in analysis_lower or 'worry' in analysis_lower or 'concern' in analysis_lower:
+            elements['emotional_triggers'].append('addressing fears')
+        if 'aspiration' in analysis_lower or 'success' in analysis_lower or 'achievement' in analysis_lower:
+            elements['emotional_triggers'].append('aspiration and success')
+
+        return elements
+
+    def _create_performance_variation(
+        self,
+        base_analysis: str,
+        vertical_info: dict,
+        conversion_elements: dict,
+        variation_index: int
+    ) -> Dict[str, str]:
+        """Create a conversion-focused variation maintaining vertical relevance."""
+
+        # Get vertical-specific creative angles
+        creative_angle = self._get_vertical_creative_angle(vertical_info['vertical'], variation_index)
+
+        # Build detailed, conversion-focused prompt (300+ characters minimum)
+        prompt = self._build_conversion_prompt(
+            base_analysis,
+            vertical_info,
+            conversion_elements,
+            creative_angle,
+            variation_index
+        )
+
+        # Create detailed description
         description = (
-            f"Variation {variation_index + 1}: "
-            f"{elements['subject']} - {elements['action']} - "
-            f"{elements['camera_angle']} - {elements['emotion']}"
+            f"Variation {variation_index + 1} - {vertical_info['vertical'].upper()}: "
+            f"{creative_angle['angle_description']}"
         )
 
         return {
             'prompt': prompt,
             'description': description,
-            'elements': elements,
-            'variation_id': variation_index + 1
+            'elements': creative_angle,
+            'variation_id': variation_index + 1,
+            'vertical': vertical_info['vertical']
         }
 
-    def _build_dramatic_prompt(self, base_analysis: str, elements: dict) -> str:
-        """Build a highly detailed, aggressive prompt for dramatic image generation."""
+    def _get_vertical_creative_angle(self, vertical: str, index: int) -> dict:
+        """
+        Get creative angles specific to the vertical that maintain relevance.
 
-        # Extract key insights from analysis (first 800 chars for context)
-        analysis_context = base_analysis[:800] if len(base_analysis) > 800 else base_analysis
+        Each vertical has proven creative angles that drive conversions.
+        """
 
-        prompt = f"""Create a COMPLETELY REIMAGINED version of this winning ad concept.
+        # Vertical-specific creative angles that work
+        angles_by_vertical = {
+            'fitness': [
+                {
+                    'angle_description': 'Before/After Transformation Moment',
+                    'subject': 'fit person mid-workout showing determination',
+                    'setting': 'modern gym with equipment',
+                    'emotion': 'empowered and strong',
+                    'visual_style': 'high-energy, motivational'
+                },
+                {
+                    'angle_description': 'Aspirational Fitness Lifestyle',
+                    'subject': 'athletic person in peak performance',
+                    'setting': 'outdoor training environment',
+                    'emotion': 'confident and accomplished',
+                    'visual_style': 'inspiring, achievement-focused'
+                },
+                {
+                    'angle_description': 'Relatable Fitness Journey',
+                    'subject': 'everyday person starting their fitness journey',
+                    'setting': 'accessible home or park workout space',
+                    'emotion': 'determined yet approachable',
+                    'visual_style': 'authentic, encouraging'
+                }
+            ],
+            'saas': [
+                {
+                    'angle_description': 'Professional Success Story',
+                    'subject': 'confident business professional working efficiently',
+                    'setting': 'modern office or remote workspace',
+                    'emotion': 'productive and successful',
+                    'visual_style': 'clean, professional, results-oriented'
+                },
+                {
+                    'angle_description': 'Problem-Solution Moment',
+                    'subject': 'professional experiencing relief/success with solution',
+                    'setting': 'collaborative workspace showing teamwork',
+                    'emotion': 'relieved, empowered, efficient',
+                    'visual_style': 'modern, solution-focused'
+                },
+                {
+                    'angle_description': 'Innovation and Growth',
+                    'subject': 'forward-thinking professional embracing technology',
+                    'setting': 'cutting-edge tech environment',
+                    'emotion': 'innovative and progressive',
+                    'visual_style': 'futuristic, growth-minded'
+                }
+            ],
+            'fashion': [
+                {
+                    'angle_description': 'Style Confidence Expression',
+                    'subject': 'stylish person wearing the fashion confidently',
+                    'setting': 'urban trendy location or upscale venue',
+                    'emotion': 'confident and fashionable',
+                    'visual_style': 'editorial, high-fashion'
+                },
+                {
+                    'angle_description': 'Lifestyle Integration',
+                    'subject': 'person living their best life in the fashion',
+                    'setting': 'aspirational lifestyle environment',
+                    'emotion': 'effortlessly stylish',
+                    'visual_style': 'lifestyle, aspirational'
+                },
+                {
+                    'angle_description': 'Authentic Personal Style',
+                    'subject': 'real person showcasing their unique style',
+                    'setting': 'authentic personal environment',
+                    'emotion': 'genuine and self-expressed',
+                    'visual_style': 'authentic, relatable'
+                }
+            ],
+            'ecommerce': [
+                {
+                    'angle_description': 'Product in Real Life',
+                    'subject': 'satisfied customer using/enjoying the product',
+                    'setting': 'realistic home or lifestyle environment',
+                    'emotion': 'happy and satisfied',
+                    'visual_style': 'lifestyle, user-focused'
+                },
+                {
+                    'angle_description': 'Unboxing Excitement',
+                    'subject': 'person experiencing joy of receiving product',
+                    'setting': 'home delivery/unboxing moment',
+                    'emotion': 'excited and delighted',
+                    'visual_style': 'genuine excitement, authentic'
+                },
+                {
+                    'angle_description': 'Product Benefit Showcase',
+                    'subject': 'person demonstrating product benefits',
+                    'setting': 'relevant use-case environment',
+                    'emotion': 'impressed and convinced',
+                    'visual_style': 'benefit-driven, clear value'
+                }
+            ]
+        }
 
-ORIGINAL AD INSIGHTS:
-{analysis_context}
+        # Default general angles if vertical not found
+        default_angles = [
+            {
+                'angle_description': 'Aspirational Lifestyle',
+                'subject': 'confident person embodying success',
+                'setting': 'modern, aspirational environment',
+                'emotion': 'successful and happy',
+                'visual_style': 'lifestyle, aspirational'
+            },
+            {
+                'angle_description': 'Problem Solution Moment',
+                'subject': 'person experiencing relief/solution',
+                'setting': 'relevant contextual environment',
+                'emotion': 'satisfied and empowered',
+                'visual_style': 'solution-focused, clear'
+            },
+            {
+                'angle_description': 'Authentic User Experience',
+                'subject': 'real person genuinely using/enjoying offer',
+                'setting': 'authentic, relatable environment',
+                'emotion': 'genuine satisfaction',
+                'visual_style': 'authentic, trustworthy'
+            }
+        ]
 
-NEW DRAMATIC VISION:
+        angles = angles_by_vertical.get(vertical, default_angles)
+        return angles[index % len(angles)]
+
+    def _build_conversion_prompt(
+        self,
+        base_analysis: str,
+        vertical_info: dict,
+        conversion_elements: dict,
+        creative_angle: dict,
+        variation_index: int
+    ) -> str:
+        """
+        Build a DETAILED, conversion-focused prompt (minimum 300 characters).
+
+        Maintains vertical relevance and conversion elements while testing creative.
+        """
+
+        # Extract key context from original analysis (first 400 chars)
+        original_context = base_analysis[:400]
+
+        # Build value props section
+        value_props_text = ""
+        if conversion_elements['value_props']:
+            value_props_text = f"\n- Communicate these value propositions: {', '.join(conversion_elements['value_props'])}"
+
+        # Build emotional triggers section
+        emotional_text = ""
+        if conversion_elements['emotional_triggers']:
+            emotional_text = f"\n- Evoke these emotions: {', '.join(conversion_elements['emotional_triggers'])}"
+
+        prompt = f"""Create a SCROLL-STOPPING, conversion-focused advertisement image for {vertical_info['vertical'].upper()} vertical.
+
+ORIGINAL AD CONTEXT & INSIGHTS:
+{original_context}
+
+TARGET AUDIENCE: {vertical_info['target_audience']}
+
+CREATIVE ANGLE FOR THIS VARIATION: {creative_angle['angle_description']}
+
+DETAILED SPECIFICATIONS:
 
 PRIMARY SUBJECT:
-- Show: {elements['subject']}
-- Action/Pose: {elements['action']}
-- Emotional Expression: {elements['emotion']}
+- Show: {creative_angle['subject']}
+- Setting/Environment: {creative_angle['setting']}
+- Emotional Expression: {creative_angle['emotion']}
+- Visual Style: {creative_angle['visual_style']}
 
-CAMERA & COMPOSITION:
-- Camera Angle: {elements['camera_angle']}
-- Photography Style: {elements['photography_style']}
+CONVERSION REQUIREMENTS (MAINTAIN THESE):
+- Vertical/Niche: {vertical_info['vertical'].upper()} industry standard aesthetics
+- Target Audience: {vertical_info['target_audience']}{value_props_text}{emotional_text}
 
-ENVIRONMENT & SETTING:
-- Location: {elements['environment']}
-- Time/Season: {elements['time']}
+TECHNICAL EXECUTION:
+- Photography: Professional advertising quality, magazine-worthy
+- Composition: Bold, scroll-stopping, NOT generic or centered
+- Lighting: Dramatic and intentional, creates mood and depth
+- Color: Strategic color palette that drives emotion and action
+- Focus: Crystal clear subject, beautiful depth of field
+- Resolution: Ultra-high quality, photorealistic detail
+- Atmosphere: {creative_angle['visual_style']} aesthetic that commands attention
 
-VISUAL TREATMENT:
-- Lighting: {elements['lighting']}
-- Color Palette: {elements['color_scheme']}
+CRITICAL SUCCESS FACTORS:
+1. This MUST look like it belongs in the {vertical_info['vertical']} vertical
+2. Instantly recognizable as a professional ad campaign
+3. Makes viewers STOP scrolling immediately
+4. Evokes emotional response that drives clicks
+5. Maintains conversion elements from winning original
+6. Tests creative angle while keeping what works
 
-CRITICAL REQUIREMENTS:
-1. Make this VISUALLY STRIKING and scroll-stopping
-2. Maintain professional advertising quality
-3. Create STRONG emotional impact
-4. Ensure the subject is the clear focal point
-5. Use BOLD composition - no boring centered shots
-6. Sharp focus on subject, beautiful bokeh background if applicable
-7. Magazine-quality, professional photography
-8. High resolution, photorealistic detail
-9. Make people want to CLICK and engage
+PERFORMANCE MARKETING MINDSET:
+- Think: "Would this make ME click?"
+- Ensure: Visual hierarchy guides eye to key elements
+- Create: Emotional connection in 0.5 seconds
+- Maintain: Authenticity and trust signals
+- Drive: Clear interest in learning more
 
-AVOID:
-- Generic stock photo look
-- Boring centered composition
-- Flat lighting
-- Cluttered backgrounds
-- Unclear focal point
-- Low contrast
-- Washed out colors
+DO NOT CREATE:
+- Generic stock photography
+- Off-brand aesthetics for the vertical
+- Confusing or cluttered composition
+- Low-contrast, flat imagery
+- Anything that doesn't fit {vertical_info['vertical']} niche
 
-This should look like a WINNING ad campaign from a top creative agency. Make it MEMORABLE."""
+This should perform as well or better than the original winning ad. Make it CONVERT."""
 
         return prompt
 
@@ -271,31 +413,33 @@ This should look like a WINNING ad campaign from a top creative agency. Make it 
         Returns:
             Variation dictionary
         """
-        # Merge with defaults
-        default_elements = {
-            'subject': random.choice(self.SUBJECT_ARCHETYPES),
-            'action': random.choice(self.ACTIONS),
-            'camera_angle': random.choice(self.CAMERA_ANGLES),
-            'environment': random.choice(self.ENVIRONMENTS),
-            'lighting': random.choice(self.LIGHTING_STYLES),
-            'emotion': random.choice(self.EMOTIONAL_TONES),
-            'photography_style': random.choice(self.PHOTOGRAPHY_STYLES),
-            'time': random.choice(self.TIME_SETTINGS),
-            'color_scheme': random.choice(self.COLOR_SCHEMES)
+        vertical_info = self._extract_vertical_info(base_analysis)
+        conversion_elements = self._extract_conversion_elements(base_analysis)
+
+        creative_angle = {
+            'angle_description': custom_elements.get('angle_description', 'Custom variation'),
+            'subject': custom_elements.get('subject', 'person relevant to the product'),
+            'setting': custom_elements.get('setting', 'appropriate environment'),
+            'emotion': custom_elements.get('emotion', 'positive and engaging'),
+            'visual_style': custom_elements.get('visual_style', 'professional advertising')
         }
 
-        # Override with custom elements
-        elements = {**default_elements, **custom_elements}
+        prompt = self._build_conversion_prompt(
+            base_analysis,
+            vertical_info,
+            conversion_elements,
+            creative_angle,
+            0
+        )
 
-        prompt = self._build_dramatic_prompt(base_analysis, elements)
-
-        description = f"Custom: {', '.join(f'{k}: {v}' for k, v in custom_elements.items())}"
+        description = f"Custom: {creative_angle['angle_description']}"
 
         return {
             'prompt': prompt,
             'description': description,
-            'elements': elements,
-            'variation_id': 'custom'
+            'elements': creative_angle,
+            'variation_id': 'custom',
+            'vertical': vertical_info['vertical']
         }
 
 
@@ -303,29 +447,32 @@ if __name__ == "__main__":
     # Example usage
     generator = VariationGenerator()
 
-    # Mock analysis
+    # Mock analysis for fitness vertical
     mock_analysis = {
-        'raw_analysis': """This winning ad features a young woman in casual clothing
-        photographed outdoors with natural lighting creating an approachable feel.
-        The composition is centered with warm tones."""
+        'raw_analysis': """This winning fitness ad features a young athletic woman in workout
+        attire performing an exercise in a modern gym. The lighting is energetic and bright,
+        creating a motivational atmosphere. She shows determination and confidence in her
+        expression. The composition emphasizes her strength and capability. The ad communicates
+        empowerment and fitness transformation, targeting young professionals who want to
+        get fit and build confidence."""
     }
 
-    # Generate 3 DRAMATIC variations
+    # Generate variations
     variations = generator.generate_variations(mock_analysis, num_variations=3)
 
-    print("DRAMATIC AD VARIATIONS")
-    print("=" * 70)
+    print("CONVERSION-FOCUSED AD VARIATIONS")
+    print("=" * 80)
     print()
 
     for i, var in enumerate(variations, 1):
-        print(f"VARIATION {i}")
-        print("-" * 70)
+        print(f"VARIATION {i} - {var['vertical'].upper()}")
+        print("-" * 80)
         print(f"Description: {var['description']}")
         print()
-        print("Elements:")
-        for key, value in var['elements'].items():
-            print(f"  {key.replace('_', ' ').title()}: {value}")
+        print(f"Prompt Length: {len(var['prompt'])} characters")
         print()
-        print("Full Prompt (excerpt):")
-        print(var['prompt'][:300] + "...")
+        print("Full Prompt:")
+        print(var['prompt'])
+        print()
+        print("=" * 80)
         print()
